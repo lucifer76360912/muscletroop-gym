@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title MUSCLETROOP GYM - Push to GitHub
+title OCTANE WELLNESS CLUB - Push to GitHub
 
 echo ========================================================
-echo   MUSCLETROOP GYM - GitHub Repo Sync ^& Push
+echo   OCTANE WELLNESS CLUB - GitHub Repo Sync ^& Push
 echo ========================================================
 echo.
 
@@ -25,7 +25,7 @@ if errorlevel 1 (
 )
 
 :: Determine project/repository name from package.json (fallback: muscletroop-gym)
-set "REPO_NAME=muscletroop-gym"
+set "REPO_NAME=octane-wellness-club"
 for /f "usebackq delims=" %%N in (`node -p "require('./package.json').name" 2^>nul`) do set "REPO_NAME=%%N"
 
 :: Sign in via browser if not authenticated with GitHub CLI

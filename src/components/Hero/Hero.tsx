@@ -1,14 +1,10 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDownRight, ChevronDown, MapPin } from 'lucide-react';
-import { gymConfig } from '../../data/gymConfig';
+import { ArrowDownRight, ChevronDown } from 'lucide-react';
+import { clubConfig } from '../../data/clubConfig';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MagneticButton } from '../ui/MagneticButton';
-
-const ParticleBody = lazy(() =>
-  import('../ParticleBody/ParticleBody').then((mod) => ({ default: mod.ParticleBody }))
-);
 
 interface AnimatedLettersProps {
   text: string;
@@ -32,11 +28,11 @@ const AnimatedLetters: React.FC<AnimatedLettersProps> = ({
       {text.split('').map((char, idx) => (
         <motion.span
           key={`${char}-${idx}`}
-          initial={{ opacity: 0, y: 36 }}
+          initial={{ opacity: 0, y: 44 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: 0.65,
-            delay: baseDelay + idx * 0.032,
+            duration: 0.7,
+            delay: baseDelay + idx * 0.028,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="inline-block"
@@ -51,22 +47,22 @@ const AnimatedLetters: React.FC<AnimatedLettersProps> = ({
 
 export const Hero: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [parallaxY, setParallaxY] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const isMobile = useIsMobile(768);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) return;
     const onScroll = () => {
       if (!sectionRef.current) return;
-      const rect = sectionRef.current.getBoundingClientRect();
-      const total = sectionRef.current.offsetHeight || window.innerHeight;
-      const scrolled = Math.max(0, -rect.top);
-      setScrollProgress(Math.min(1, scrolled / (total * 0.85)));
+      const scrolled = Math.max(0, window.scrollY);
+      setParallaxY(Math.min(90, scrolled * 0.14));
     };
-    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [reducedMotion]);
 
   const scrollTo = (selector: string) => {
     const el = document.querySelector(selector);
@@ -77,61 +73,86 @@ export const Hero: React.FC = () => {
     <section
       id="home"
       ref={sectionRef}
-      className="relative min-h-[100svh] w-full overflow-hidden bg-[#08090B] pt-24 pb-12 sm:pt-28 lg:pt-20 flex flex-col justify-between"
+      className="relative min-h-[100svh] w-full overflow-hidden bg-[#090A0C] flex flex-col justify-between pt-28 pb-12 sm:pt-32"
     >
-      {/* Subtle grid & radial vignette */}
+      {/* Full-Viewport Cinematic Video Background with Poster Fallback */}
       <div
-        className="pointer-events-none absolute inset-0 noise-overlay opacity-40"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{
+          transform: reducedMotion
+            ? undefined
+            : `translate3d(0, ${parallaxY}px, 0) scale(${1.04 + parallaxY * 0.0005})`,
+        }}
         aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(198,255,54,0.06),transparent_48%)]"
-        aria-hidden="true"
-      />
+      >
+        {/* Crisp Poster Image underneath & fallback on error */}
+        <img
+          src={clubConfig.media.heroPoster}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center brightness-90"
+        />
 
-      {/* Main Content Container */}
-      <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-4 lg:px-10">
-        {/* Left: Editorial Typography & CTAs */}
-        <div className="lg:col-span-6 flex flex-col items-start text-left order-1">
-          {/* Location Kicker */}
+        {/* Autoplay Muted Loop Playsinline Video */}
+        {!videoFailed && !reducedMotion && (
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload={isMobile ? 'metadata' : 'auto'}
+            poster={clubConfig.media.heroPoster}
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoFailed(true)}
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <source src={clubConfig.media.heroVideo} type="video/mp4" />
+          </video>
+        )}
+
+        {/* Editorial Contrast Scrim + Luminous White Transition Band at Bottom */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#090A0C]/85 via-[#090A0C]/55 to-[#090A0C]/30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#090A0C]/60 via-transparent to-[#090A0C]/85" />
+      </div>
+
+      {/* Main Campaign Typography */}
+      <div className="relative z-10 mx-auto my-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="max-w-4xl">
+          {/* Top Branch Pill */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-sm border border-white/10 bg-[#111316]/90 px-3 py-1.5"
+            className="mb-6 inline-flex items-center gap-3 rounded-sm border border-white/25 bg-white/10 px-4 py-2 backdrop-blur-md"
           >
-            <MapPin className="h-3.5 w-3.5 text-[#C6FF36]" />
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C6FF36]">
-              {gymConfig.location.heroKicker}
+            <span className="h-2 w-2 rounded-full bg-[#C6FF38]" />
+            <span className="font-accent text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.26em] text-[#F7F8FA]">
+              {clubConfig.hero.kicker}
             </span>
           </motion.div>
 
+          {/* Animated Electric-Lime Architectural Line */}
+          <motion.div
+            initial={reducedMotion ? false : { scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-5 h-[2px] w-24 origin-left bg-[#C6FF38]"
+          />
+
           {/* Main Display Headline */}
-          <h1 className="font-display font-bold uppercase tracking-[-0.04em] leading-[0.88] text-white text-[clamp(3.15rem,11vw,6.8rem)]">
+          <h1 className="font-display uppercase tracking-[-0.02em] leading-[0.86] text-[#F7F8FA] text-[clamp(3.75rem,12.5vw,9.2rem)]">
             <span className="block">
               <AnimatedLetters
-                text={gymConfig.hero.headlineLines[0]}
-                baseDelay={0.18}
+                text={clubConfig.hero.headlineLine1}
+                baseDelay={0.22}
                 reducedMotion={reducedMotion}
               />
             </span>
-            <span className="block">
+            <span className="block text-[#C6FF38]">
               <AnimatedLetters
-                text={gymConfig.hero.headlineLines[1]}
-                baseDelay={0.34}
-                reducedMotion={reducedMotion}
-              />
-            </span>
-            <span className="mt-2 block text-[clamp(2rem,6vw,3.9rem)] text-white/90">
-              <AnimatedLetters
-                text="BUILT "
-                baseDelay={0.5}
-                reducedMotion={reducedMotion}
-              />
-              <AnimatedLetters
-                text="NOT BORN."
-                baseDelay={0.64}
-                className="text-[#C6FF36]"
+                text={clubConfig.hero.headlineLine2}
+                baseDelay={0.44}
                 reducedMotion={reducedMotion}
               />
             </span>
@@ -141,100 +162,63 @@ export const Hero: React.FC = () => {
           <motion.p
             initial={reducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-[#A1A1AA]"
+            transition={{ duration: 0.75, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#F7F8FA]/85"
           >
-            {gymConfig.hero.supportingText}
+            {clubConfig.hero.supportingText}
           </motion.p>
 
-          {/* CTAs */}
+          {/* Sequential CTAs */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.92, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-wrap items-center gap-3.5 w-full sm:w-auto"
+            transition={{ duration: 0.75, delay: 0.94, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-9 flex flex-col sm:flex-row sm:items-center gap-4"
           >
             <MagneticButton
-              variant="primary"
+              variant="lime"
               onClick={() => scrollTo('#membership')}
               className="w-full sm:w-auto"
             >
-              {gymConfig.hero.primaryCta}
+              {clubConfig.hero.primaryCta}
               <ArrowDownRight className="h-4 w-4" />
             </MagneticButton>
 
             <MagneticButton
-              variant="secondary"
-              onClick={() => scrollTo('#facilities')}
+              variant="outlineDark"
+              onClick={() => scrollTo('#experience')}
               className="w-full sm:w-auto"
             >
-              {gymConfig.hero.secondaryCta}
+              {clubConfig.hero.secondaryCta}
             </MagneticButton>
           </motion.div>
-
-          {/* Micro verified details bar */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.05 }}
-            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs text-[#A1A1AA]"
-          >
-            <div>
-              <span className="text-white font-semibold">Mon–Sat:</span> 5–11 AM &amp; 4–9 PM
-            </div>
-            <div className="h-3 w-px bg-white/15 hidden sm:block" />
-            <div>
-              <span className="text-[#C6FF36] font-semibold">4.8 ★</span> ({gymConfig.verifiedListing.totalReviews} Google Reviews)
-            </div>
-          </motion.div>
         </div>
-
-        {/* Right (Desktop) / Below (Mobile): Interactive 3D Particle Muscular Centerpiece */}
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-6 order-2 relative h-[350px] sm:h-[430px] lg:h-[620px] xl:h-[680px] w-full"
-        >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center">
-                <div className="h-48 w-48 rounded-full border border-[#C6FF36]/20 bg-[#C6FF36]/5 animate-pulse" />
-              </div>
-            }
-          >
-            <ParticleBody
-              isMobile={isMobile}
-              reducedMotion={reducedMotion}
-              scrollProgress={scrollProgress}
-            />
-          </Suspense>
-
-          {/* Subtle interactive hint */}
-          <div className="pointer-events-none absolute bottom-2 right-2 sm:bottom-4 sm:right-4 rounded-sm border border-white/10 bg-[#08090B]/70 px-2.5 py-1 backdrop-blur-md">
-            <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#A1A1AA]">
-              {isMobile ? '3D Particle Anatomy' : 'Move cursor to interact'}
-            </span>
-          </div>
-        </motion.div>
       </div>
 
-      {/* Scroll Down Prompt */}
+      {/* Bottom Campaign Strip + Vertical Scroll Indicator */}
       <motion.div
         initial={reducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.6 }}
-        className="relative z-10 mx-auto mt-4 flex w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#A1A1AA]"
+        transition={{ delay: 1.15, duration: 0.7 }}
+        className="relative z-10 mx-auto mt-10 flex w-full max-w-[1440px] items-end justify-between px-4 sm:px-6 lg:px-10"
       >
-        <span>STRENGTH IS EARNED</span>
+        <div className="flex items-center gap-4">
+          <span className="h-px w-8 bg-[#C6FF38]" />
+          <p className="font-accent text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-[#F7F8FA]/80">
+            {clubConfig.hero.bottomLabel}
+          </p>
+        </div>
+
         <button
           type="button"
-          onClick={() => scrollTo('#about')}
-          className="inline-flex items-center gap-1.5 text-white/70 hover:text-[#C6FF36] transition-colors focus-visible:outline-none focus-visible:text-[#C6FF36]"
-          aria-label="Scroll to About section"
+          onClick={() => scrollTo('#the-club')}
+          className="group inline-flex flex-col items-center gap-2 font-accent text-[10px] font-semibold uppercase tracking-[0.24em] text-[#F7F8FA]/75 hover:text-[#C6FF38] transition-colors focus-visible:outline-none"
+          aria-label="Scroll to The Club introduction"
         >
-          SCROLL TO EXPLORE
-          <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#C6FF36]" />
+          <span className="hidden sm:inline">SCROLL</span>
+          <span className="flex h-9 w-5 items-start justify-center rounded-full border border-white/30 p-1 group-hover:border-[#C6FF38]">
+            <ChevronDown className="h-3 w-3 text-[#C6FF38] animate-bounce" />
+          </span>
         </button>
       </motion.div>
     </section>

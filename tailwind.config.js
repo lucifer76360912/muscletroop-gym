@@ -4,22 +4,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#08090B',
-        charcoal: '#111316',
-        surface: '#17191D',
+        obsidian: '#090A0C',
+        carbon: '#141619',
+        graphite: '#24282D',
+        silver: '#B8BEC5',
+        pearl: '#F7F8FA',
+        stone: '#EFF1F4',
+        hairline: '#E2E5E9',
         lime: {
-          DEFAULT: '#C6FF36',
+          DEFAULT: '#C6FF38',
           hover: '#D7FF73',
+          ink: '#4D7000',
         },
-        muted: '#A1A1AA',
+        muted: '#5A626D',
+        mutedDark: '#8D969F',
       },
       fontFamily: {
-        display: ['"Space Grotesk"', 'sans-serif'],
-        sans: ['"Inter"', 'sans-serif'],
+        display: ['"Bebas Neue"', 'Oswald', 'sans-serif'],
+        accent: ['"Space Grotesk"', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', 'sans-serif'],
       },
       letterSpacing: {
-        tightest: '-0.04em',
-        widest2: '0.2em',
+        tightest: '-0.03em',
+        widest2: '0.22em',
       },
     },
   },

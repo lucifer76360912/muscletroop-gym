@@ -5,7 +5,7 @@ interface MagneticButtonProps {
   children: React.ReactNode;
   href?: string;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'lime' | 'obsidian' | 'outlineLight' | 'outlineDark';
   className?: string;
   type?: 'button' | 'submit' | 'reset';
   ariaLabel?: string;
@@ -17,7 +17,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
   href,
   onClick,
-  variant = 'primary',
+  variant = 'lime',
   className = '',
   type = 'button',
   ariaLabel,
@@ -31,8 +31,8 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const handleMouseMove = (e: React.MouseEvent) => {
     if (reducedMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) * 0.22;
-    const y = (e.clientY - rect.top - rect.height / 2) * 0.22;
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.2;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.2;
     setOffset({ x, y });
   };
 
@@ -41,21 +41,22 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   };
 
   const baseStyles =
-    'relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-sm font-display text-xs sm:text-sm font-bold uppercase tracking-[0.14em] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF36] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090B] group cursor-pointer';
+    'relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-sm font-accent text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6FF38] focus-visible:ring-offset-2 group cursor-pointer';
 
   const variantStyles = {
-    primary:
-      'bg-[#C6FF36] text-[#08090B] px-6 py-3.5 hover:bg-[#D7FF73] shadow-[0_0_24px_rgba(198,255,54,0.18)] hover:shadow-[0_0_32px_rgba(198,255,54,0.34)]',
-    secondary:
-      'border border-white/20 bg-white/[0.03] text-white px-6 py-3.5 hover:border-[#C6FF36] hover:text-[#08090B]',
-    ghost:
-      'border border-white/10 bg-[#17191D] text-white px-5 py-3 hover:border-[#C6FF36]/70 hover:text-[#C6FF36]',
+    lime: 'bg-[#C6FF38] text-[#090A0C] px-7 py-4 hover:bg-[#D7FF73] shadow-[0_10px_28px_rgba(198,255,54,0.22)] hover:shadow-[0_14px_34px_rgba(198,255,54,0.34)]',
+    obsidian:
+      'bg-[#090A0C] text-[#F7F8FA] px-7 py-4 hover:text-[#090A0C] border border-[#090A0C] shadow-[0_10px_24px_rgba(9,10,12,0.12)]',
+    outlineLight:
+      'border border-[#090A0C]/20 bg-white text-[#090A0C] px-7 py-4 hover:border-[#090A0C] hover:bg-[#F7F8FA]',
+    outlineDark:
+      'border border-white/30 bg-white/[0.06] text-[#F7F8FA] backdrop-blur-md px-7 py-4 hover:border-[#C6FF38] hover:text-[#090A0C]',
   }[variant];
 
   const fillLayer =
-    variant === 'secondary' ? (
+    variant === 'obsidian' || variant === 'outlineDark' ? (
       <span
-        className="pointer-events-none absolute inset-0 -translate-x-full bg-[#C6FF36] transition-transform duration-300 ease-out group-hover:translate-x-0"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-[#C6FF38] transition-transform duration-300 ease-out group-hover:translate-x-0"
         aria-hidden="true"
       />
     ) : null;

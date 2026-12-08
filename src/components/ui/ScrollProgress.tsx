@@ -17,11 +17,11 @@ export const ScrollProgress: React.FC = () => {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-transparent pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-[60] h-[2.5px] bg-[#090A0C]/5 pointer-events-none"
       aria-hidden="true"
     >
       <div
-        className="h-full bg-[#C6FF36] origin-left transition-transform duration-75"
+        className="h-full bg-[#C6FF38] origin-left transition-transform duration-75 shadow-[0_0_8px_rgba(198,255,54,0.6)]"
         style={{ transform: `scaleX(${progress})` }}
       />
     </div>

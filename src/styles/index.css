@@ -3,53 +3,61 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #08090B;
-  --bg-secondary: #111316;
-  --bg-card: #17191D;
-  --text-primary: #FFFFFF;
-  --text-secondary: #A1A1AA;
-  --accent-lime: #C6FF36;
+  --bg-canvas: #FFFFFF;
+  --bg-pearl: #F7F8FA;
+  --bg-stone: #EFF1F4;
+  --obsidian: #090A0C;
+  --carbon: #141619;
+  --graphite: #24282D;
+  --silver: #B8BEC5;
+  --hairline: #E2E5E9;
+  --accent-lime: #C6FF38;
   --accent-lime-hover: #D7FF73;
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-primary: #090A0C;
+  --text-muted: #5A626D;
 }
 
 @layer base {
   html {
-    background-color: #08090B;
-    color: #FFFFFF;
+    background-color: #FFFFFF;
+    color: #090A0C;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
   }
 
   body {
-    background-color: #08090B;
-    color: #FFFFFF;
+    background-color: #FFFFFF;
+    color: #090A0C;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1, h2, h3, .font-display {
+    font-family: 'Bebas Neue', Oswald, system-ui, sans-serif;
+  }
+
+  .font-accent {
     font-family: 'Space Grotesk', system-ui, sans-serif;
   }
 }
 
-/* Custom scrollbar */
+/* Custom sleek editorial scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #08090B;
+  background: #F7F8FA;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: #B8BEC5;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C6FF36;
+  background: #090A0C;
 }
 
 /* Hide horizontal scrollbar on touch carousels while preserving scrollability */
@@ -62,19 +70,21 @@
   scrollbar-width: none;
 }
 
-/* Editorial clip-path reveal utility */
-.clip-reveal {
+/* Subtle architectural grid texture for white luxury surfaces */
+.luxury-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(9, 10, 12, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 10, 12, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Editorial clip-path reveal helpers */
+.clip-reveal-initial {
   clip-path: inset(0 0 100% 0);
 }
 
-.clip-revealed {
+.clip-reveal-done {
   clip-path: inset(0 0 0% 0);
-}
-
-/* Subtle grain overlay for cinematic depth */
-.noise-overlay {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
 }
 
 @media (prefers-reduced-motion: reduce) {

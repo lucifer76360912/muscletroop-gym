@@ -2,49 +2,65 @@ import React from 'react';
 
 interface BrandLogoProps {
   compact?: boolean;
-  animated?: boolean;
+  tone?: 'dark' | 'light';
 }
 
-export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false, animated = false }) => {
+export const BrandLogo: React.FC<BrandLogoProps> = ({
+  compact = false,
+  tone = 'dark',
+}) => {
+  const isLightText = tone === 'light';
+
   return (
     <span className="inline-flex items-center gap-3 select-none group">
-      {/* Minimal MT Monogram */}
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-sm border border-white/15 bg-[#111316] transition-colors duration-300 group-hover:border-[#C6FF36]/70">
+      {/* Architectural Octane Monogram */}
+      <span
+        className={`relative flex h-9 w-9 items-center justify-center rounded-sm border transition-colors duration-300 ${
+          isLightText
+            ? 'border-white/25 bg-[#090A0C]/70 backdrop-blur-md group-hover:border-[#C6FF38]'
+            : 'border-[#090A0C]/15 bg-[#090A0C] group-hover:border-[#C6FF38]'
+        }`}
+      >
         <svg
           viewBox="0 0 36 36"
-          className={`h-6 w-6 ${animated ? 'animate-pulse' : ''}`}
+          className="h-5 w-5"
           fill="none"
           aria-hidden="true"
         >
-          {/* M stroke */}
+          {/* Chamfered octagonal frame */}
           <path
-            d="M5 26V10L12.5 19L20 10V26"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
+            d="M12 5H24L31 12V24L24 31H12L5 24V12L12 5Z"
+            stroke="#F7F8FA"
+            strokeWidth="2.1"
           />
-          {/* T crossbar + stem in electric lime */}
+          {/* Inner electric-lime performance core */}
           <path
-            d="M21 11H31M26 11V26"
-            stroke="#C6FF36"
-            strokeWidth="2.4"
-            strokeLinecap="square"
+            d="M14.5 11.5H21.5L24.5 14.5V21.5L21.5 24.5H14.5L11.5 21.5V14.5L14.5 11.5Z"
+            stroke="#C6FF38"
+            strokeWidth="2.1"
           />
         </svg>
         <span
-          className="pointer-events-none absolute -bottom-px -right-px h-1.5 w-1.5 bg-[#C6FF36]"
+          className="pointer-events-none absolute -bottom-px -right-px h-1.5 w-1.5 bg-[#C6FF38]"
           aria-hidden="true"
         />
       </span>
 
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="font-display text-base sm:text-lg font-bold tracking-[0.14em] text-white">
-            MUSCLE<span className="text-[#C6FF36]">TROOP</span>
+          <span
+            className={`font-display text-2xl sm:text-[1.65rem] tracking-[0.08em] leading-none transition-colors ${
+              isLightText ? 'text-[#F7F8FA]' : 'text-[#090A0C]'
+            }`}
+          >
+            OCTANE
           </span>
-          <span className="text-[9px] font-medium tracking-[0.28em] text-[#A1A1AA] uppercase mt-0.5">
-            KURALI · PUNJAB
+          <span
+            className={`font-accent text-[8.5px] font-semibold tracking-[0.3em] uppercase mt-0.5 transition-colors ${
+              isLightText ? 'text-[#B8BEC5]' : 'text-[#5A626D]'
+            }`}
+          >
+            WELLNESS CLUB
           </span>
         </span>
       )}
